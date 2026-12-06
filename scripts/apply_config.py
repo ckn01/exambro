@@ -237,26 +237,11 @@ manifest = re.sub(r'package="[^"]+"', f'package="{PACKAGE_ID}"', manifest)
 manifest = re.sub(r'android:label="[^"]+"', f'android:label="{APP_NAME}"', manifest, count=1)
 write(manifest_path, manifest)
 
-# ── 10. Rename Java package directory if needed ───────────────────────────
-OLD_PACKAGE_ID = "id.emes.exambrowser"
-if PACKAGE_ID != OLD_PACKAGE_ID:
-    old_dir = f"app/src/main/java/{OLD_PACKAGE_ID.replace('.', '/')}"
-    new_dir = f"app/src/main/java/{PACKAGE_ID.replace('.', '/')}"
-    if os.path.isdir(old_dir) and not os.path.isdir(new_dir):
-        import shutil
-        shutil.copytree(old_dir, new_dir)
-        for root, dirs, files in os.walk(new_dir):
-            for fname in files:
-                if fname.endswith(".java"):
-                    fp = os.path.join(root, fname)
-                    src = read(fp)
-                    src = src.replace(f"package {OLD_PACKAGE_ID};", f"package {PACKAGE_ID};")
-                    src = src.replace(f"import {OLD_PACKAGE_ID}.", f"import {PACKAGE_ID}.")
-                    write(fp, src)
-        manifest2 = read(manifest_path)
-        manifest2 = manifest2.replace(OLD_PACKAGE_ID, PACKAGE_ID)
-        write(manifest_path, manifest2)
-        print(f"  ✓ Package renamed: {old_dir} → {new_dir}")
+# ── 10. Package ID ────────────────────────────────────────────────────────
+# applicationId cukup diganti di app/build.gradle. Namespace & package Java
+# sengaja TIDAK diubah: keduanya boleh beda dengan applicationId, dan kalau
+# diubah tanpa ikut namespace-nya, R tidak ditemukan (build gagal).
+print(f"  ✓ applicationId = {PACKAGE_ID} (namespace tetap id.emes.exambrowser)")
 
 # ── 11. Logo → assets/ ────────────────────────────────────────────────────
 if LOGO_IMAGE_env.strip():
